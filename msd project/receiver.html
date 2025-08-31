@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Receiver — Feed Forward</title>
+<link rel="stylesheet" href="style.css"><script src="script.js" defer></script></head>
+<body>
+  <div class="header"><div class="brand">Feed Forward</div><div class="nav"><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="analytics.html">Analytics</a><a href="contact.html">Contact</a></div></div>
+
+  <div class="container">
+    <div class="card section"><h3>Receiver — Request Food</h3><div id="recvList" class="list small"></div><div style="margin-top:12px"><button class="btn" id="recvRefresh">Refresh</button></div></div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', ()=>{
+  const cur = App.getCurrentUser();
+  if(!cur || cur.role !== 'receiver'){ alert('Receivers only'); window.location.href='auth.html'; return; }
+  function loadRecv(){ const avail = App.getDonations().filter(d=>d.status==='available'); const el = document.getElementById('recvList'); el.innerHTML = avail.length ? avail.map(d=>`<div class="item"><div><div style="font-weight:700">${escapeHtml(d.title)}</div><div class="small">${d.quantity} • ${d.address||''}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" onclick="(function(){ try{ App.bookDonation('${d.id}', cur.id); alert('Requested'); loadRecv(); }catch(e){ alert(e.message) } })()">Request Pickup</button><a class="btn secondary" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.address||'')}">Map</a></div></div>`).join('') : '<div class="small">No donations available</div>'; }
+  loadRecv();
+  document.getElementById('recvRefresh').addEventListener('click', loadRecv);
+});
+</script>
+</body>
+</html>

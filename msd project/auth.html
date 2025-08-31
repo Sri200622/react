@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Auth — Feed Forward</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">Feed Forward</div>
+    <div class="nav">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="analytics.html">Analytics</a>
+      <a href="contact.html">Contact</a>
+    </div>
+  </div>
+
+  <div class="auth-wrap">
+    <div class="auth-box card">
+      <div class="tabs">
+        <div id="tabSign" class="tab active">Sign Up</div>
+        <div id="tabLogin" class="tab">Login</div>
+      </div>
+
+      <!-- Signup -->
+      <form id="formSign">
+        <div class="form-row"><input id="suName" class="input" placeholder="Full name" required></div>
+        <div class="form-row"><input id="suEmail" class="input" type="email" placeholder="Email" required></div>
+        <div class="form-row"><input id="suPass" class="input" type="password" placeholder="Password" required></div>
+        <div class="form-row"><input id="suPass2" class="input" type="password" placeholder="Confirm password" required></div>
+        <div class="form-row"><select id="suRole" class="input" required><option value="">Select role</option><option value="donor">Donor</option><option value="volunteer">Volunteer</option><option value="receiver">Receiver (NGO)</option><option value="admin">Admin</option></select></div>
+        <div class="form-row"><button type="submit" class="btn">Create account</button></div>
+      </form>
+
+      <!-- Login -->
+      <form id="formLogin" style="display:none">
+        <div class="form-row"><input id="liEmail" class="input" type="email" placeholder="Email" required></div>
+        <div class="form-row"><input id="liPass" class="input" type="password" placeholder="Password" required></div>
+        <div class="form-row"><button type="submit" class="btn">Login</button></div>
+        <div class="small" style="margin-top:8px">Demo accounts: alice@donor.com / pass123, vik@vol.com / pass123, grace@ngo.com / pass123, admin@ff.com / admin123</div>
+      </form>
+    </div>
+  </div>
+
+<script>
+/* Tab handling */
+document.addEventListener('DOMContentLoaded', ()=>{
+  const tabSign = document.getElementById('tabSign'), tabLogin = document.getElementById('tabLogin');
+  const formSign = document.getElementById('formSign'), formLogin = document.getElementById('formLogin');
+
+  tabSign.addEventListener('click', ()=>{ tabSign.classList.add('active'); tabLogin.classList.remove('active'); formSign.style.display='block'; formLogin.style.display='none'; });
+  tabLogin.addEventListener('click', ()=>{ tabLogin.classList.add('active'); tabSign.classList.remove('active'); formLogin.style.display='block'; formSign.style.display='none'; });
+
+  /* Signup submit */
+  formSign.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    const name = document.getElementById('suName').value.trim();
+    const email = document.getElementById('suEmail').value.trim();
+    const pass = document.getElementById('suPass').value;
+    const pass2 = document.getElementById('suPass2').value;
+    const role = document.getElementById('suRole').value;
+    if(pass !== pass2){ alert('Passwords do not match'); return; }
+    try{
+      App.signup({name,email,password:pass,role});
+      alert('Signup successful — please login');
+      tabLogin.click();
+      formSign.reset();
+    }catch(err){ alert(err.message) }
+  });
+
+  /* Login */
+  formLogin.addEventListener('submit', (e)=>{
+    e.preventDefault();
+    const email = document.getElementById('liEmail').value.trim();
+    const pass = document.getElementById('liPass').value;
+    try{
+      const user = App.login({email,password:pass});
+      // successful login will set current user already
+      window.location.href = 'dashboard.html';
+    }catch(err){
+      alert(err.message);
+    }
+  });
+});
+</script>
+</body>
+</html>

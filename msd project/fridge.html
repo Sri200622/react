@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Fridge — Feed Forward</title>
+<link rel="stylesheet" href="style.css"><script src="script.js" defer></script></head>
+<body>
+  <div class="header">
+    <div class="brand">Feed Forward</div>
+    <div class="nav"><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="analytics.html">Analytics</a><a href="contact.html">Contact</a></div>
+  </div>
+
+  <div class="container">
+    <div class="card section"><h3>Fridge Management (Admin)</h3><div id="fridgeList" class="list small"></div><div style="margin-top:12px"><button class="btn" id="refreshFridge">Refresh</button></div></div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', ()=>{
+  const user = App.getCurrentUser();
+  if(!user || user.role !== 'admin'){ alert('Admins only'); window.location.href='auth.html'; return; }
+  function loadFridge(){ const f = App.getFridge(); const el = document.getElementById('fridgeList'); if(!f.length) el.innerHTML='<div class="small">No items</div>'; else el.innerHTML = f.map(it=>`<div class="item"><div><div style="font-weight:700">${escapeHtml(it.title)}</div><div class="small">Qty: ${it.quantity} • Stored: ${new Date(it.storedAt).toLocaleString()}</div></div><div><button class="btn secondary" onclick="(function(){ if(confirm('Remove?')){ const arr = App.getFridge().filter(x=>x.id!== '${it.id}'); App.saveFridge(arr); loadFridge(); } })()">Remove</button></div></div>`).join(''); }
+  loadFridge();
+  document.getElementById('refreshFridge').addEventListener('click', loadFridge);
+});
+</script>
+
+</body>
+</html>

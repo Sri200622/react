@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Volunteer — Feed Forward</title>
+<link rel="stylesheet" href="style.css"><script src="script.js" defer></script></head>
+<body>
+  <div class="header"><div class="brand">Feed Forward</div><div class="nav"><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="analytics.html">Analytics</a><a href="contact.html">Contact</a></div></div>
+
+  <div class="container">
+    <div class="card section"><h3>Volunteer — High Need Areas & Tasks</h3><p class="muted">This shows tasks and allows accepting and mapping via Google Maps directions (link).</p><div id="volTasks" class="list small"></div><div style="margin-top:12px"><button class="btn" id="volRefresh">Refresh</button></div></div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', ()=>{
+  const cur = App.getCurrentUser();
+  if(!cur || cur.role !== 'volunteer'){ alert('Volunteers only'); window.location.href='auth.html'; return; }
+  function loadVol(){ const donations = App.getDonations(); const areas = App.getAreas(); function priority(addr){ if(!addr) return 0; const a=areas.find(x=>x.name.toLowerCase()===addr.toLowerCase()); return a? (a.highPriority?2:1):0 } const tasks = donations.filter(d=>d.status==='available').sort((a,b)=>priority(b.address)-priority(a.address)); const el = document.getElementById('volTasks'); el.innerHTML = tasks.length ? tasks.map(t=>`<div class="item"><div><div style="font-weight:700">${escapeHtml(t.title)}</div><div class="small">${t.quantity} • ${t.address||''}</div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="btn" onclick="(function(){ try{ App.acceptDonation('${t.id}', cur.id); alert('Accepted'); loadVol(); }catch(e){ alert(e.message) } })()">Accept</button><a class="btn secondary" target="_blank" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(t.address||'')}">Map</a></div></div>`).join('') : '<div class="small">No tasks</div>'; }
+  loadVol();
+  document.getElementById('volRefresh').addEventListener('click', loadVol);
+});
+</script>
+</body>
+</html>

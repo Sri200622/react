@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Contact — Feed Forward</title>
+<link rel="stylesheet" href="style.css"></head>
+<body>
+  <div class="header">
+    <div class="brand">Feed Forward</div>
+    <div class="nav"><a href="index.html">Home</a><a href="dashboard.html">Dashboard</a><a href="analytics.html">Analytics</a><a href="faq.html">FAQ</a></div>
+  </div>
+
+  <div class="container">
+    <div class="card section">
+      <h3>Contact & Support</h3>
+      <p class="muted">For help, email <strong>support@feedforward.org</strong> or call <strong>+91-1234567890</strong>.</p>
+      <form id="contactForm">
+        <div class="form-row"><input id="contactName" class="input" placeholder="Your name" required></div>
+        <div class="form-row"><input id="contactEmail" class="input" placeholder="Your email" type="email" required></div>
+        <div class="form-row"><textarea id="contactMsg" class="input" rows="5" placeholder="Message" required></textarea></div>
+        <div class="form-row"><button class="btn" type="submit">Send</button></div>
+      </form>
+      <div id="contactResponse" class="small" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="footer">© Feed Forward Demo</div>
+
+<script src="script.js"></script>
+<script>
+document.getElementById('contactForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  document.getElementById('contactResponse').textContent = 'Thanks — message received (demo).';
+  this.reset();
+});
+</script>
+</body>
+</html>
